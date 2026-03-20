@@ -1,0 +1,76 @@
+@if ((steps && steps.length > 0) || (sectionImages && sectionImages.length > 0)) {
+  <div class="response-tree">
+    @if (steps && steps.length > 0) {
+      <div class="tree-header" (click)="toggleCollapse()">
+        <span class="tree-icon">{{ isCollapsed ? '&#9654;' : '&#9660;' }}</span>
+        <span class="tree-title">Step-by-Step Procedure</span>
+        <span class="step-progress">Step {{ completedSteps }} of {{ totalSteps }}</span>
+      </div>
+    }
+
+    @if (!isCollapsed) {
+      <div class="tree-body">
+        @for (step of steps; track step.order) {
+          <div class="step-item" [class.completed]="isChecked(step.order)">
+            <div class="step-header">
+              <input
+                type="checkbox"
+                [checked]="isChecked(step.order)"
+                (change)="toggleStep(step.order)"
+                class="step-checkbox"
+              />
+              <span class="step-number">{{ step.order }}.</span>
+              <span class="step-instruction">{{ step.instruction }}</span>
+            </div>
+
+            @if (step.warning) {
+              <div class="step-warning">
+                &#9888; {{ step.warning }}
+              </div>
+            }
+
+            @if (step.duration_minutes) {
+              <span class="step-duration">~{{ step.duration_minutes }} min</span>
+            }
+          </div>
+        }
+
+        <!-- Expandable Image Gallery -->
+        @if (sectionImages && sectionImages.length > 0) {
+          <div class="image-gallery">
+            <div class="gallery-header" (click)="toggleGallery()">
+              <span class="gallery-toggle">{{ galleryExpanded ? '&#9660;' : '&#9654;' }}</span>
+              <span class="gallery-title">Reference Images</span>
+              <span class="gallery-count">{{ sectionImages.length }} image{{ sectionImages.length > 1 ? 's' : '' }}</span>
+            </div>
+
+            @if (galleryExpanded) {
+              <div class="gallery-grid">
+                @for (img of sectionImages; track img.image_id) {
+                  <div class="gallery-item" (click)="openLightbox(img.image_id)">
+                    <img [src]="getImageUrl(img.image_id)" class="gallery-thumb" alt="Reference image" />
+                    @if (img.caption) {
+                      <span class="gallery-label" [title]="img.caption">{{ img.caption }}</span>
+                    } @else if (img.section) {
+                      <span class="gallery-label" [title]="img.section">{{ img.section }}</span>
+                    }
+                    @if (img.page) {
+                      <span class="gallery-page">p. {{ img.page }}</span>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Lightbox -->
+  @if (lightboxSrc) {
+    <div class="lightbox-overlay" (click)="closeLightbox()">
+      <img [src]="lightboxSrc" class="lightbox-image" alt="Full size" />
+    </div>
+  }
+}

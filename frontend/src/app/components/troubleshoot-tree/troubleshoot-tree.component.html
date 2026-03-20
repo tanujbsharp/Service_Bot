@@ -1,0 +1,90 @@
+@if (tree) {
+  <div class="troubleshoot-tree">
+    <div class="tree-header" (click)="toggleCollapse()">
+      <span class="tree-icon">{{ isCollapsed ? '&#9654;' : '&#9660;' }}</span>
+      <span class="tree-title">Troubleshooting Guide</span>
+    </div>
+
+    @if (!isCollapsed) {
+      <div class="tree-body">
+        <ng-container *ngTemplateOutlet="nodeTemplate; context: { $implicit: tree }"></ng-container>
+
+        <!-- Expandable Image Gallery -->
+        @if (sectionImages && sectionImages.length > 0) {
+          <div class="image-gallery">
+            <div class="gallery-header" (click)="toggleGallery()">
+              <span class="gallery-toggle">{{ galleryExpanded ? '&#9660;' : '&#9654;' }}</span>
+              <span class="gallery-title">Reference Images</span>
+              <span class="gallery-count">{{ sectionImages.length }} image{{ sectionImages.length > 1 ? 's' : '' }}</span>
+            </div>
+
+            @if (galleryExpanded) {
+              <div class="gallery-grid">
+                @for (img of sectionImages; track img.image_id) {
+                  <div class="gallery-item" (click)="openLightbox(img.image_id)">
+                    <img [src]="getImageUrl(img.image_id)" class="gallery-thumb" alt="Reference image" />
+                    @if (img.caption) {
+                      <span class="gallery-label" [title]="img.caption">{{ img.caption }}</span>
+                    } @else if (img.section) {
+                      <span class="gallery-label" [title]="img.section">{{ img.section }}</span>
+                    }
+                    @if (img.page) {
+                      <span class="gallery-page">p. {{ img.page }}</span>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Lightbox -->
+  @if (lightboxSrc) {
+    <div class="lightbox-overlay" (click)="closeLightbox()">
+      <img [src]="lightboxSrc" class="lightbox-image" alt="Full size" />
+    </div>
+  }
+}
+
+<ng-template #nodeTemplate let-node>
+  <div class="tree-node" [class.expanded]="isExpanded(node.id)">
+    <div class="node-header" (click)="toggleNode(node.id)">
+      <span class="node-toggle">{{ isExpanded(node.id) ? '&#9660;' : '&#9654;' }}</span>
+      @if (getResult(node.id) === 'pass') {
+        <span class="result-icon pass">&#10003;</span>
+      }
+      @if (getResult(node.id) === 'fail') {
+        <span class="result-icon fail">&#10007;</span>
+      }
+      <span class="node-title">{{ node.title }}</span>
+    </div>
+
+    @if (isExpanded(node.id)) {
+      <div class="node-content">
+        <p class="node-description">{{ node.description }}</p>
+
+        @if (!isLeaf(node) && !getResult(node.id)) {
+          <div class="node-actions">
+            <button class="btn-pass" (click)="markPass(node)">Pass &#10003;</button>
+            <button class="btn-fail" (click)="markFail(node)">Fail &#10007;</button>
+          </div>
+        }
+
+        @if (isLeaf(node)) {
+          <div class="hypothesis">
+            <strong>Conclusion:</strong> {{ node.description }}
+          </div>
+        }
+
+        @if (node.children && node.children.length > 0) {
+          @for (child of node.children; track child.id) {
+            <ng-container *ngTemplateOutlet="nodeTemplate; context: { $implicit: child }"></ng-container>
+          }
+        }
+      </div>
+    }
+  </div>
+</ng-template>

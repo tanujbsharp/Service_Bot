@@ -1,0 +1,55 @@
+<div class="viewer-page">
+  <!-- Banner -->
+  <div class="viewer-banner">
+    <button class="back-btn" (click)="goBack()">
+      <span class="back-arrow">&larr;</span> Back
+    </button>
+    <span class="doc-name">{{ filename || 'Document Viewer' }}</span>
+    @if (totalPages > 0) {
+      <span class="page-badge">{{ currentPage }} / {{ totalPages }}</span>
+    }
+  </div>
+
+  @if (loading) {
+    <div class="viewer-status">
+      <div class="spinner"></div>
+      <p>Loading document...</p>
+    </div>
+  } @else if (error) {
+    <div class="viewer-status error">
+      <p>{{ error }}</p>
+      <button class="back-btn" (click)="goBack()">Return to Chat</button>
+    </div>
+  } @else {
+    <div class="viewer-content">
+      @if (currentPageData) {
+        @if (currentPageData.page_render) {
+          <div class="page-render-container">
+            <img [src]="currentPageData.page_render" alt="Page {{ currentPage }}" class="page-render-image" />
+          </div>
+        } @else {
+          <div class="page-paper">
+            <p class="empty-page">No rendered page available.</p>
+          </div>
+        }
+      }
+    </div>
+
+    <!-- Page navigation -->
+    @if (totalPages > 1) {
+      <div class="page-nav">
+        <button class="nav-btn" [disabled]="currentPage <= 1" (click)="prevPage()">
+          &larr; Prev
+        </button>
+        <div class="page-indicator">
+          <span class="page-num">{{ currentPage }}</span>
+          <span class="page-sep">of</span>
+          <span class="page-total">{{ totalPages }}</span>
+        </div>
+        <button class="nav-btn" [disabled]="currentPage >= totalPages" (click)="nextPage()">
+          Next &rarr;
+        </button>
+      </div>
+    }
+  }
+</div>

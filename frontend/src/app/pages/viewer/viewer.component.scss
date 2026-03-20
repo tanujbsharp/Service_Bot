@@ -1,0 +1,229 @@
+:host {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+}
+
+.viewer-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg-secondary);
+}
+
+// ── Banner ──────────────────────────────────────────────
+.viewer-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  background: var(--gradient-primary);
+  color: white;
+  flex-shrink: 0;
+  z-index: 5;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius-sm);
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: 'Figtree', sans-serif;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+}
+
+.back-arrow {
+  font-size: 15px;
+}
+
+.doc-name {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.page-badge {
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 4px 12px;
+  border-radius: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+// ── Loading / Error ─────────────────────────────────────
+.viewer-status {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  gap: 16px;
+
+  &.error {
+    color: #ef4444;
+  }
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+// ── Scrollable Content Area ─────────────────────────────
+.viewer-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0;
+  background: var(--bg-chat);
+}
+
+// ── Page Render (full page image) ───────────────────────
+.page-render-container {
+  width: 100%;
+  max-width: 900px;
+  padding: 16px;
+}
+
+.page-render-image {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+
+// ── Text View (page card) ───────────────────────────────
+.page-paper {
+  width: 100%;
+  max-width: 760px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 32px 36px;
+  box-shadow: var(--shadow-sm);
+  margin: 16px;
+}
+
+.empty-page {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 48px 16px;
+  font-style: italic;
+}
+
+// ── Page Navigation ─────────────────────────────────────
+.page-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-primary);
+  flex-shrink: 0;
+}
+
+.nav-btn {
+  background: var(--gradient-accent);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 8px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: 'Figtree', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-width: 80px;
+
+  &:disabled {
+    background: var(--border);
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  &:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+  }
+}
+
+.page-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.page-num {
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 16px;
+}
+
+.page-sep {
+  font-weight: 400;
+}
+
+.page-total {
+  font-weight: 500;
+}
+
+// ── Responsive ──────────────────────────────────────────
+@media (max-width: 768px) {
+  .page-paper {
+    padding: 20px 16px;
+    margin: 8px;
+  }
+
+  .viewer-banner {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .doc-name {
+    font-size: 12px;
+  }
+
+  .page-render-container {
+    padding: 8px;
+  }
+}

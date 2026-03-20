@@ -1,0 +1,156 @@
+<div class="chat-page"
+     (dragover)="onDragOver($event)"
+     (dragleave)="onDragLeave($event)"
+     (drop)="onDrop($event)">
+
+  <!-- Drag overlay -->
+  @if (isDragOver) {
+    <div class="drag-overlay">
+      <div class="drag-overlay-content">
+        <span>Drop image here</span>
+      </div>
+    </div>
+  }
+
+  <!-- Toast notification -->
+  @if (toastMessage) {
+    <div class="toast">{{ toastMessage }}</div>
+  }
+
+  <!-- Chat header bar — only show when there's content -->
+  @if (activeKbId || messages.length > 0) {
+    <div class="chat-header-bar">
+      @if (activeKbId) {
+        <div class="kb-status-bar">
+          <span class="kb-status-label">{{ kbFilename || 'Knowledge Base' }}</span>
+          <span class="kb-status-badge ready">Active</span>
+        </div>
+      }
+      <div class="chat-header-spacer"></div>
+      @if (messages.length > 0) {
+        <button class="clear-chat-btn" (click)="clearChatHistory()" title="Clear chat history">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5.5 5.5V12M8 5.5V12M10.5 5.5V12M3 3.5H13M6 3.5V2.5C6 2.224 6.224 2 6.5 2H9.5C9.776 2 10 2.224 10 2.5V3.5M12.5 3.5V13C12.5 13.552 12.052 14 11.5 14H4.5C3.948 14 3.5 13.552 3.5 13V3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Clear Chat
+        </button>
+      }
+    </div>
+  }
+
+  <div class="message-list" #messageList (scroll)="onScroll()">
+    @if (messages.length === 0) {
+      <div class="empty-state">
+        <p class="placeholder-text">Ask a question about your uploaded service manual.</p>
+      </div>
+    }
+    @for (msg of messages; track msg.id) {
+      <div class="message-row" [class.user]="msg.role === 'user'" [class.bot]="msg.role === 'bot'">
+        <div class="message-bubble" [class.user-bubble]="msg.role === 'user'" [class.bot-bubble]="msg.role === 'bot'">
+          @if (msg.images && msg.images.length > 0) {
+            <div class="message-images">
+              @for (img of msg.images; track $index) {
+                <img [src]="img" class="message-image-thumb" alt="Attached image" (click)="openLightbox(img)" />
+              }
+            </div>
+          }
+          @if (msg.role === 'bot') {
+            <div class="message-content markdown-body" [innerHTML]="msg.content | markdown"></div>
+          } @else {
+            <div class="message-content">{{ msg.content }}</div>
+          }
+
+          @if (msg.role === 'bot' && msg.troubleshoot_tree) {
+            <app-troubleshoot-tree [tree]="msg.troubleshoot_tree" [kbId]="activeKbId" [sectionImages]="msg.section_images || []"></app-troubleshoot-tree>
+          }
+
+          @if (msg.role === 'bot' && msg.response_tree && msg.response_tree.length > 0) {
+            <app-response-tree [steps]="msg.response_tree" [kbId]="activeKbId" [sectionImages]="msg.section_images || []"></app-response-tree>
+          }
+
+          <!-- Standalone image gallery when no tree component but section images exist -->
+          @if (msg.role === 'bot' && msg.section_images && msg.section_images.length > 0 && !(msg.response_tree && msg.response_tree.length > 0) && !msg.troubleshoot_tree) {
+            <app-response-tree [steps]="[]" [kbId]="activeKbId" [sectionImages]="msg.section_images"></app-response-tree>
+          }
+
+          @if (msg.role === 'bot' && msg.citations && msg.citations.length > 0) {
+            <app-citation-chips [citations]="msg.citations" [kbId]="activeKbId"></app-citation-chips>
+          }
+
+          <div class="message-time">{{ formatTime(msg.timestamp) }}</div>
+        </div>
+      </div>
+    }
+
+    <!-- Typing indicator -->
+    @if (isLoading) {
+      <div class="typing-row">
+        <div class="typing-bubble">
+          <div class="typing-indicator">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- New messages pill -->
+  @if (userScrolledUp && hasNewMessages) {
+    <button class="new-msg-pill" (click)="scrollToBottomForce()">New messages</button>
+  }
+
+  <!-- Lightbox -->
+  @if (lightboxImage) {
+    <div class="lightbox-overlay" (click)="closeLightbox()">
+      <img [src]="lightboxImage" class="lightbox-image" alt="Full size" />
+    </div>
+  }
+
+  <div class="prompt-bar">
+    <div class="prompt-bar-inner">
+      <!-- Thumbnail strip -->
+      @if (attachments.length > 0) {
+        <div class="thumbnail-strip">
+          @for (att of attachments; track att.id) {
+            <div class="thumbnail-container">
+              <img [src]="att.previewUrl" class="thumbnail" [title]="att.file.name" alt="Preview" />
+              <span class="thumbnail-size">{{ formatFileSize(att.size) }}</span>
+              <button class="thumbnail-remove" (click)="removeAttachment(att.id)" title="Remove">X</button>
+            </div>
+          }
+        </div>
+      }
+
+      <div class="input-row">
+        <button class="attach-btn" (click)="openFilePicker()" title="Attach image">+</button>
+        <input
+          #fileInput
+          type="file"
+          accept="image/*"
+          multiple
+          style="display: none"
+          (change)="onFileSelected($event)"
+        />
+        <textarea
+          #chatTextarea
+          class="chat-textarea"
+          [(ngModel)]="inputText"
+          (keydown)="onKeyDown($event)"
+          (input)="onInput()"
+          (paste)="onPaste($event)"
+          placeholder="Ask a question about your service manual..."
+          rows="1"
+        ></textarea>
+        <button
+          class="send-btn"
+          [disabled]="isSendDisabled"
+          (click)="sendMessage()"
+        >
+          Send
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

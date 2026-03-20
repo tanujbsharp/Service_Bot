@@ -1,0 +1,14 @@
+docs/
+test_data/
+agents/
+backend/.env
+__pycache__/
+*.pyc
+*.pyo
+db.sqlite3
+backend/uploads/
+node_modules/
+frontend/dist/
+frontend/.angular/
+.DS_Store
+*.faiss

@@ -1,0 +1,63 @@
+<div class="sidebar-container">
+  <div class="sidebar-header">
+    <h2>ServiceBot AI</h2>
+    <button class="new-chat-btn" (click)="onNewChat()" title="New Chat">+ New Chat</button>
+  </div>
+
+  <div class="sidebar-search">
+    <input
+      type="text"
+      class="search-input"
+      [(ngModel)]="searchQuery"
+      placeholder="Search conversations..."
+    />
+  </div>
+
+  <div class="session-list">
+    @if (filteredSessions.length === 0) {
+      <p class="no-sessions">No conversations yet</p>
+    }
+    @for (session of filteredSessions; track session.session_id) {
+      <div
+        class="session-item"
+        [class.active]="session.session_id === activeSessionId"
+        (click)="selectSession(session)"
+        (dblclick)="startRename(session, $event)"
+      >
+        @if (editingId === session.session_id) {
+          <input
+            class="rename-input"
+            [(ngModel)]="editTitle"
+            (blur)="saveRename(session)"
+            (keydown)="onRenameKeyDown($event, session)"
+            autofocus
+          />
+        } @else {
+          <div class="session-info">
+            <span class="session-title">{{ session.title }}</span>
+            <span class="session-meta">{{ session.message_count }} msgs · {{ formatDate(session.updated_at) }}</span>
+          </div>
+          <div class="session-actions">
+            <button class="action-btn rename-btn" (click)="startRename(session, $event)" title="Rename">R</button>
+            <button class="action-btn delete-btn" (click)="confirmDelete(session, $event)" title="Delete">X</button>
+          </div>
+        }
+
+        @if (deleteConfirmId === session.session_id) {
+          <div class="delete-confirm" (click)="$event.stopPropagation()">
+            <span>Delete this conversation?</span>
+            <button class="confirm-yes" (click)="doDelete(session)">Yes</button>
+            <button class="confirm-no" (click)="cancelDelete()">No</button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="sidebar-footer">
+    <button class="upload-btn" (click)="goToUpload()">Upload Document</button>
+    <button class="theme-toggle" (click)="toggleTheme()" [title]="isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'">
+      {{ isDarkMode ? 'Light Mode' : 'Dark Mode' }}
+    </button>
+  </div>
+</div>
